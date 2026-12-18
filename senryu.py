@@ -74,8 +74,23 @@ def analyze(text: str):
 
 def find_575(text: str):
     """発言全体がちょうど 5・7・5 に区切れるなら [上五, 中七, 下五] を返す。違えば None。"""
-    if len(text) > 40 or "\n" in text.strip():
+    text = text.strip()
+    if len(text) > 40:
         return None
+
+    # 本人がスペースや改行で3つに区切っているなら、その区切りを信じる
+    parts = [p for p in re.split(r"\s+", text) if p]
+    if len(parts) == 3:
+        counts = []
+        for p in parts:
+            ws = analyze(p)
+            if ws is None:
+                return None
+            counts.append(sum(w.mora for w in ws if not w.is_symbol))
+        return parts if counts == [5, 7, 5] else None
+    if len(parts) != 1:
+        return None
+
     words = analyze(text)
     if not words:
         return None
@@ -87,7 +102,8 @@ def find_575(text: str):
     phrases = [[]]
     acc = 0
     for w in body:
-        if not phrases[-1] and not w.can_start_phrase:
+        # 発言の一番最初は文の頭なので、どんな語でもOK（「はよ」が助詞と読まれることがあるため）
+        if not phrases[-1] and len(phrases) > 1 and not w.can_start_phrase:
             return None
         phrases[-1].append(w)
         acc += w.mora

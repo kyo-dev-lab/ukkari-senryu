@@ -22,6 +22,13 @@ def test_phrase_bank():
 def test_detect():
     assert find_575("古池や蛙飛び込む水の音") is not None
     assert find_575("今日はいい天気ですね") is None
+    # 「はよ」が助詞と読まれても検出できる
+    assert find_575("はよおきろ　ディスコこないと　ぶちころす") is not None
+    assert find_575("はよおきろディスコこないとぶちころす") is not None
+    # 改行で区切った句も検出できる
+    assert find_575("古池や\n蛙飛び込む\n水の音") is not None
+    # 区切りが 5・7・5 でなければ検出しない
+    assert find_575("古池や 蛙 飛び込む水の音") is None
 
 
 if __name__ == "__main__":
