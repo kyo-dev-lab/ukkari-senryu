@@ -3,10 +3,12 @@ services:
     name: senryu-bot
     runtime: python
     plan: free
-    buildCommand: pip install -r requirements.txt
+    buildCommand: pip install -r requirements.txt && python -m compileall -q --invalidation-mode unchecked-hash "$(python -c 'import janome, os; print(os.path.dirname(janome.__file__))')"
     startCommand: gunicorn app:app --workers 1 --timeout 60
     envVars:
       - key: LINE_CHANNEL_ACCESS_TOKEN
         sync: false
       - key: LINE_CHANNEL_SECRET
         sync: false
+      - key: PYTHONDONTWRITEBYTECODE
+        value: "1"

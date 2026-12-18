@@ -47,6 +47,12 @@ render.yaml      Renderにデプロイする設定
 3. 環境変数 `LINE_CHANNEL_ACCESS_TOKEN` と `LINE_CHANNEL_SECRET` に、1-5 で控えた値を入れる
 4. デプロイ後に出るURL（例 `https://senryu-bot-xxxx.onrender.com`）の末尾に `/callback` をつけて、LINE Developers の **Webhook URL** に設定し「検証」→ 成功すればOK
 
+### ⚠️ メモリ不足（Out of memory）対策
+
+Janome の辞書は巨大な `.py` ファイルなので、起動時にコンパイルし直すとメモリを 900MB 以上使い、無料プラン（512MB）では落ちます。
+`render.yaml` のビルドコマンドで、辞書を `--invalidation-mode unchecked-hash` で事前コンパイルしておくことで、起動時は約 100MB に収まります。
+Blueprint を使わず手動で Web Service を作る場合も、Build Command を `render.yaml` と同じにしてください。
+
 ### ⚠️ 無料プランの注意
 
 - Renderの無料プランは、しばらくアクセスがないと眠ります。最初の返信が遅れたり、1回目が返ってこないことがあります
